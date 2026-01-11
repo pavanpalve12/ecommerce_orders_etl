@@ -1,0 +1,18 @@
+{
+  "database": {
+    "db_dir": "db",
+    "ddl_dir": "schemas",
+    "control": {
+      "db_name": "etl_control.db",
+      "ddl_script": "control_db_ddl.sql"
+    },
+    "warehouse": {
+      "db_name": "etl_ecomm_orders.db",
+      "ddl_script": "ecomm_orders_ddl.sql"
+    }
+  },
+  "validations": {
+    "null_threshold": 95
+  },
+  "column_data_types": {}
+}
