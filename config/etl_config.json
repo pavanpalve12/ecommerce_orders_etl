@@ -11,8 +11,228 @@
       "ddl_script": "ecomm_orders_ddl.sql"
     }
   },
+
   "validations": {
-    "null_threshold": 95
+    "null_threshold": 95,
+    "upper_pattern": "^[A-Z][A-Z\\s]*$"
   },
-  "column_data_types": {}
+
+  "order_fulfillment_fact": {
+    "expected_columns": [
+      "order_id",
+      "order_ts",
+      "shipped_ts",
+      "delivered_ts",
+      "customer_id",
+      "product_id",
+      "qty",
+      "unit_price"
+    ],
+    "derived_columns": [
+      "order_date_key",
+      "ship_date_key",
+      "delivery_date_key",
+      "customer_key",
+      "product_key",
+      "gross_amount",
+      "fulfillment_days",
+      "is_delayed",
+      "is_returned"
+    ],
+    "type_casting": {
+      "order_id": "str",
+      "customer_id": "int",
+      "product_id": "int",
+      "qty": "int",
+      "unit_price": "float"
+    },
+    "null_defaults": {
+      "qty": 0,
+      "unit_price": 0.0
+    }
+  },
+
+  "customers_dim": {
+    "expected_columns": [
+      "customer_id",
+      "first_name",
+      "last_name",
+      "email",
+      "signup_date"
+    ],
+    "derived_columns": [
+      "customer_full_name",
+      "email_domain",
+      "customer_tenure_days",
+      "customer_tenure_bucket"
+    ],
+    "customer_tenure_bucket": ["0–30", "31–180", "181–365", ">365"],
+    "type_casting": {
+      "customer_id": "int",
+      "first_name": "str",
+      "last_name": "str",
+      "email": "str"
+    },
+    "null_defaults": {
+      "first_name": "UNKNOWN",
+      "last_name": "UNKNOWN",
+      "email": "unknown"
+    }
+  },
+
+  "products_dim": {
+    "expected_columns": [
+      "product_id",
+      "product_name",
+      "category",
+      "unit_price"
+    ],
+    "derived_columns": [
+      "category_normalized",
+      "price_band",
+      "is_premium_product"
+    ],
+    "product_categories": [
+      "electronics",
+      "footwear",
+      "furniture",
+      "accessories",
+      "home_appliances",
+      "fashion",
+      "sports",
+      "beauty",
+      "books",
+      "grocery"
+    ],
+    "price_band": ["budget", "low", "mid", "high"],
+    "type_casting": {
+      "product_id": "int",
+      "product_name": "str",
+      "category": "str",
+      "unit_price": "float"
+    },
+    "null_defaults": {
+      "category": "unknown",
+      "unit_price": 0.0
+    }
+  },
+
+  "carrier_dim": {
+    "expected_columns": [
+      "carrier_id",
+      "carrier_name"
+    ],
+    "derived_columns": [
+      "carrier_name_upper",
+      "carrier_type",
+      "sla_days"
+    ],
+    "carrier_sla_map": {
+      "delhivery": 3,
+      "bluedart": 2,
+      "ekart": 4,
+      "xpressbees": 3,
+      "dtdc": 5,
+      "internal": 1
+    },
+    "internal_carriers": [
+      "amazon logistics",
+      "flipkart ekart",
+      "myntra logistics",
+      "ajio logistics",
+      "meesho express"
+    ],
+    "carrier_type": ["internal", "3pl"],
+    "type_casting": {
+      "carrier_id": "int",
+      "carrier_name": "str"
+    },
+    "null_defaults": {
+      "carrier_name": "unknown"
+    }
+  },
+
+  "return_reason_dim": {
+    "expected_columns": [
+      "order_id",
+      "return_reason"
+    ],
+    "derived_columns": [
+      "reason_category",
+      "is_customer_fault"
+    ],
+    "default": {
+      "reason_category": "OTHER",
+      "is_customer_fault": 0
+    },
+    "rules": [
+      {
+        "priority": 1,
+        "keywords": ["size", "fit", "too small", "too large"],
+        "reason_category": "SIZE_ISSUE",
+        "is_customer_fault": 1
+      },
+      {
+        "priority": 2,
+        "keywords": ["wrong item", "ordered wrong", "by mistake"],
+        "reason_category": "ORDER_MISTAKE",
+        "is_customer_fault": 1
+      },
+      {
+        "priority": 3,
+        "keywords": ["changed mind", "no longer needed"],
+        "reason_category": "NO_LONGER_NEEDED",
+        "is_customer_fault": 1
+      },
+      {
+        "priority": 4,
+        "keywords": ["damaged", "broken", "cracked"],
+        "reason_category": "DAMAGED_IN_TRANSIT",
+        "is_customer_fault": 0
+      },
+      {
+        "priority": 5,
+        "keywords": ["not working", "defective", "faulty"],
+        "reason_category": "DEFECTIVE_PRODUCT",
+        "is_customer_fault": 0
+      },
+      {
+        "priority": 6,
+        "keywords": ["late", "delayed delivery"],
+        "reason_category": "LATE_DELIVERY",
+        "is_customer_fault": 0
+      },
+      {
+        "priority": 7,
+        "keywords": ["missing", "incomplete"],
+        "reason_category": "INCOMPLETE_ITEM",
+        "is_customer_fault": 0
+      }
+    ],
+    "type_casting": {
+      "order_id": "str",
+      "return_reason": "str"
+    },
+    "null_defaults": {
+      "return_reason": ""
+    }
+  },
+
+  "date_dim": {
+    "expected_columns": [
+      "date"
+    ],
+    "derived_columns": [
+      "date_key",
+      "year",
+      "month",
+      "day",
+      "day_of_week",
+      "is_weekend"
+    ],
+    "type_casting": {
+      "date": "str"
+    },
+    "null_defaults": {}
+  }
 }
