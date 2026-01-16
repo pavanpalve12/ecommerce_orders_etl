@@ -1,0 +1,9 @@
+{
+  "level": "INFO",
+  "logger_name": "ecomm_etl_logger",
+  "destination": "logs",
+  "file_name": "ecomm_etl_logs.log",
+  "max_size": 5,
+  "backup_count": 3,
+  "date_format": "%Y-%m-%d %H:%M:%S UTC"
+}
