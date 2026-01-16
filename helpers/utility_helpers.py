@@ -1,35 +1,33 @@
 """
 ------------------------------------------------------------------------------------
-Module Name: init_control_db
+Module Name: utility_helpers
 ------------------------------------------------------------------------------------
-This module initializes the **ETL control database** used for logging
-and metadata management in the Retail Sales ETL system.
+This module provides **core utility helper functions** used across the ETL system.
 
 It is responsible for:
-- Locating the project-level `db/` and `sql/` directories
-- Creating the SQLite control database file if it does not exist
-- Executing the control-plane DDL script
-- Enabling foreign key constraints for SQLite
+- Resolving project-relative filesystem paths
+- Loading configuration data from JSON files
+- Resolving database and DDL script locations
+- Generating unique run identifiers for ETL executions
 
-This module is intended to be run **once during environment setup**
-or safely re-run during development.
+These helpers are **foundational utilities** and are intentionally kept
+lightweight, stateless, and side-effect free.
 
 ------------------------------------------------------------------------------------
 Responsibilities
 ------------------------------------------------------------------------------------
-- Resolve project-relative paths for database and DDL files
-- Validate required directory and script presence
-- Execute multi-statement SQL DDL safely
-- Ensure transactional integrity during initialization
+- Resolve project root and config directory paths
+- Load configuration values from JSON files
+- Resolve database and DDL script paths dynamically
+- Generate unique run identifiers
 
 ------------------------------------------------------------------------------------
 Design Notes
 ------------------------------------------------------------------------------------
-- Uses SQLite as a lightweight control-plane database
-- Foreign key enforcement is explicitly enabled via PRAGMA
-- No logging framework is used (bootstrap-safe)
-- No ETL logic, data processing, or runtime orchestration exists here
-- This module performs schema initialization only
+- Uses pathlib for filesystem safety and clarity
+- Configuration access is centralized and JSON-based
+- No ETL logic, data processing, or database operations exist here
+- Safe to use during bootstrap and early pipeline stages
 ------------------------------------------------------------------------------------
 """
 
@@ -132,5 +130,10 @@ def get_ddl_script_path(db_type: str) -> Path:
     return project_root_dir / ddl_dir_name / ddl_script_name
 
 
-def get_run_id():
+def get_run_id() -> str:
+    """
+    Purpose: Generate a unique run identifier for an ETL execution.
+
+    :return: UUID-based run identifier as string
+    """
     return str(uuid.uuid4())
