@@ -32,6 +32,7 @@ Design Notes
 """
 
 import json
+import sqlite3
 from pathlib import Path
 from typing import Dict, Any
 import uuid
@@ -137,3 +138,16 @@ def get_run_id() -> str:
     :return: UUID-based run identifier as string
     """
     return str(uuid.uuid4())
+
+def get_db_connection(
+        db_path: Path
+) -> sqlite3.Connection:
+    """
+    Purpose: Create and return a SQLite database connection with constraints enabled.
+
+    :param db_path: Filesystem path to the SQLite database file
+    :return: Active SQLite database connection
+    """
+    connection = sqlite3.connect(db_path)
+    connection.execute("PRAGMA foreign_keys = ON")
+    return connection

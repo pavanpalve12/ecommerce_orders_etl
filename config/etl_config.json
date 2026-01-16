@@ -14,10 +14,19 @@
 
   "validations": {
     "null_threshold": 95,
-    "upper_pattern": "^[A-Z][A-Z\\s]*$"
+    "upper_pattern": "^[A-Z][A-Z\\s]*$",
+    "pipelines": [
+      "order_fulfillment_fact",
+      "customers_dim",
+      "products_dim",
+      "carriers_dim",
+      "return_reason_dim",
+      "date_dim"
+    ]
   },
 
   "order_fulfillment_fact": {
+    "file_path": "/data/orders.csv",
     "primary_key": ["order_id"],
     "expected_columns": [
       "order_id",
@@ -56,6 +65,7 @@
   },
 
   "customers_dim": {
+    "file_path": "/data/customers.csv",
     "primary_key": ["customer_id"],
     "expected_columns": [
       "customer_id",
@@ -85,6 +95,7 @@
   },
 
   "products_dim": {
+    "file_path": "/data/products.csv",
     "primary_key": ["product_id"],
     "expected_columns": [
       "product_id",
@@ -123,7 +134,8 @@
     }
   },
 
-  "carrier_dim": {
+  "carriers_dim": {
+    "file_path": "/data/carriers.csv",
     "primary_key": ["carrier_id"],
     "expected_columns": [
       "carrier_id",
@@ -160,6 +172,7 @@
   },
 
   "return_reason_dim": {
+    "file_path": "/data/returns.csv",
     "primary_key": ["return_id"],
     "expected_columns": [
       "return_id",
@@ -247,3 +260,4 @@
     "null_defaults": {}
   }
 }
+
